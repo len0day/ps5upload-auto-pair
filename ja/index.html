@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PX Remote 自動ペアリングの説明 · PS5Upload / PSUpload 助手（TCP 9120）</title>
+<meta name="description" content="PS5 に PS5Upload を入れ、PSUpload 助手で TCP 9120 の自動ペアリングサービスを公開する方法。">
+<style>
+  :root { --fg:#1b1b1f; --muted:#5b5b66; --line:#e6e6ec; --accent:#2f6fd0; --code:#f5f6f8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e8e8ee; --muted:#a0a0ad; --line:#2c2c34; --accent:#7fb0ff; --code:#1d1d23; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:0 20px 80px; font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+         color:var(--fg); background:#fff; }
+  @media (prefers-color-scheme: dark) { body { background:#101014; } }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 28px; line-height:1.3; margin: 40px 0 6px; }
+  h2 { font-size: 21px; margin: 40px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  h3 { font-size:17px; margin:26px 0 8px; }
+  p, li { color: var(--fg); }
+  .sub { color: var(--muted); font-size:15px; margin:0 0 8px; }
+  .note { background:var(--code); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:18px 0; }
+  blockquote { margin:18px 0; padding:10px 16px; border-left:3px solid var(--accent); background:var(--code);
+               border-radius:0 8px 8px 0; color:var(--muted); }
+  code { background:var(--code); padding:2px 6px; border-radius:5px; font-size:13.5px;
+         font-family: ui-monospace,SFMono-Regular,Menlo,monospace; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow:auto; }
+  pre code { background:none; padding:0; }
+  table { border-collapse:collapse; width:100%; margin:16px 0; font-size:15px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--code); font-weight:600; }
+  a { color:var(--accent); }
+  ol, ul { padding-left: 24px; }
+  li { margin: 4px 0; }
+  footer { margin-top:56px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PX Remote 自動ペアリングの説明</h1>
+  <p class="sub"><b>PS5Upload</b> を入れ、<b>PSUpload 助手</b> で PS5 の <b>TCP 9120</b> 自動ペアリング
+  サービスを公開する方法</p>
+  <blockquote>一言で：一言で：PS5 に入れる PS5Upload には常駐する<b>助手</b>が含まれ、本体側で
+  <b>TCP 9120</b> を待ち受け、PIN なしのペアリング経路を公開します。助手が動いていれば PX Remote の
+  ペアリング向导に<b>「ワンタップペアリング（推奨）」</b>が出ructionます。助手が動いていなければ、
+  自分で 8 桁の PIN をテレビから読み取ることになります。</blockquote>
+  <h2>0. しくみ</h2>
+  <pre><code>   PX Remote (iPhone)                PS5 本体
+        │                                │
+        │  ① TCP 9120 を探索 ────────────▶│  PSUpload 助手 が待ち受け中
+        │  ② PIN を要求 ─────────────────▶│  助手が本体側で 8 桁 PIN を生成
+        │  ③ テレビのコードを確認 ◀───────│  PIN を返す、PX Remote が登録
+        ▼                                ▼
+    ペアリング完了                    この本体が PX Remote の一覧に並びます</code></pre>
+  <h2>1. 準備：PS5Upload を入れる</h2>
+  <p>PS5Upload は <b>PS5 本体の上</b>で動きます。<b>デスクトップ版クライアント</b>（Windows / macOS /
+  Linux）が操作端末で、本体へのインストール・助手の承認・tailnet への追加を行います。</p>
+  <ol>
+    <li><strong>PS5 と同じ LAN</strong>の常時起動电脑上へデスクトップ版 PS5Upload クライアントを
+        入れて起動します。</li>
+    <li>クライアントで本体に接続します（初回は <b>AVA1 助手 / PSUpload 助手</b>のインストール手順が
+        表示されます）。</li>
+    <li>助手のインストールには本体側で<b>一度だけ承認</b>が要ります（画面の指示に従って）。</li>
+    <li>導入後、助手は常駐し本体で <b>TCP 9120</b> を待ち受けます。</li>
+  </ol>
+  <div class="note">助手は本体起動とともに起動します。本体が<b>スタンバイ</b>のときは動かないので、
+    先に起こしてください。</div>
+  <h2>2. スマホから到達できるようにする（任意ですが推奨）</h2>
+  <p>自動ペアリングには<b>スマホと本体が同じ LAN</b>にあることだけが必要です。外出先から使いたい場合は、
+  デスクトップクライアントで本体を tailnet に入れてください：</p>
+  <ul>
+    <li>デスクトップクライアント → PS5 に接続 → カードの <b>Tailscale</b> → オン</li>
+    <li>初回は tailnet へのログイン（公式 Tailscale か自前の Headscale、authkey かブラウザ認証）</li>
+    <li>本体は <b>100.x.y.z</b> アドレスを取得し、tailnet に対して次の 4 ポートだけを公開します：</li>
+  </ul>
+  <table>
+    <tr><th>ポート</th><th>プロトコル</th><th>用途</th></tr>
+    <tr><td>9295</td><td>TCP</td><td>ストリーミング／操作／ペアリング登録</td></tr>
+    <tr><td><b>9120</b></td><td>TCP</td><td><b>自動ペアリング（PSUpload 助手）</b></td></tr>
+    <tr><td>9296</td><td>UDP</td><td>音声・映像ストリーム</td></tr>
+    <tr><td>9302</td><td>UDP</td><td>起動・状態取得</td></tr>
+  </table>
+  <p>スマホ側は公式 Tailscale を入れて<b>同じ tailnet</b>にサインインします（2 台が見えるだけで十分）。</p>
+  <h2>3. PX Remote でペアリングする</h2>
+  <h3>3.1 ワンタップ（PIN なし・推奨）</h3>
+  <ol>
+    <li>PX Remote のホーム画面右下の <b>「+」</b>（本体を追加）→ <b>「自動ペアリング（推奨）」</b>。</li>
+    <li>App が本体への到達と <b>TCP 9120 の自動ペアリングサービス</b>を確認します。</li>
+    <li>テレビに<b>ペアリングコード</b>が表示されるので入力します（<b>約 30 秒ごと</b>に更新され、
+        期限切れしたらやり直します）。</li>
+    <li>完了 —— 他の本体と同じように一覧に並びます。</li>
+  </ol>
+  <h3>3.2 手動で 8 桁 PIN</h3>
+  <ol>
+    <li>PS5 で <strong>設定 → システム → リモートプレイ → デバイスとリンク</strong> を開き、
+        表示された <strong>8 桁の PIN</strong>（有効期限 約 <strong>8 分</strong>）をメモします。</li>
+    <li>PX Remote で <b>「+」</b> → <b>「PIN によるペアリング」</b> → 本体の IP
+        （例：<code>192.168.124.40</code>）を入力。</li>
+    <li>テレビの 8 桁 PIN を入力して完了します。</li>
+  </ol>
+  <div class="note">PS5 の正式な項目名は「<b>設定 → システム → リモートプレイ → デバイスとリンク</b>」です。
+    OS によって表記が異なることがあるので、本体の実際の表示为准にしてください。</div>
+  <h2>4. トラブルシューティング</h2>
+  <table>
+    <tr><th>症状</th><th>原因／対処</th></tr>
+    <tr><td>「ワンタップペアリング」が出ない</td><td>TCP 9120 の探索に失敗：助手が動いていない、または ACL で塞がれている</td></tr>
+    <tr><td>探索が失敗し続ける</td><td>本体がスタンバイ（助手停止中）→ 起こす／同一 LAN を確認／9120 をブロックしない</td></tr>
+    <tr><td>ペアリングコードが通らない</td><td>テレビのコードは 30 秒ごとに更新され失効します → もう一度表示させる</td></tr>
+    <tr><td>スマホから 100.x に ping できない</td><td>Routes 未承認／ACL でスマホ除外／本体スタンバイ</td></tr>
+    <tr><td>助手を止めたい</td><td>デスクトップクライアント → Tailscale → オフ（鍵は保持され、再開時に再ログイン不要）</td></tr>
+    <tr><td>LAN の IP はまだ使える？</td><td>はい。tailnet に入っても自宅内の LAN アドレスはそのまま使えます</td></tr>
+  </table>
+  <h2>5. 他の方式との関係</h2>
+  <ul>
+    <li><b>tailnet 直結</b> と <b>Tailscale サブネットルーティング</b> は排他の 2 方式です（どちらか一方で十分）。</li>
+    <li><b>PSN インターネット接続</b> はソ-emb 공식のセッション＋ホールパンチングで、本経路とは無関係です。</li>
+    <li>このページはワンタップペアリングと tailnet への追加のみを扱います。残る 3 つの外部アクセス方式は
+        PX Remote 内の <b>クイックスタート → リモートアクセス</b> をご覧ください。</li>
+  </ul>
+  <footer>
+    PX Remote 利用者向けに整理したページです。本体側のインストール手順は PS5Upload 上流の資料に従ってください。<br>
+    リポジトリ：<a href="https://github.com/len0day/ps5upload-auto-pair">github.com/len0day/ps5upload-auto-pair</a>
+  </footer>
+</main>
+</body>
+</html>

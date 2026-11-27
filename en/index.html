@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PX Remote Auto-Pairing Guide · PS5Upload / PSUpload helper on TCP 9120</title>
+<meta name="description" content="How to install PS5Upload and use the PSUpload helper to open the TCP 9120 auto-pairing service on your PS5.">
+<style>
+  :root { --fg:#1b1b1f; --muted:#5b5b66; --line:#e6e6ec; --accent:#2f6fd0; --code:#f5f6f8; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e8e8ee; --muted:#a0a0ad; --line:#2c2c34; --accent:#7fb0ff; --code:#1d1d23; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:0 20px 80px; font:16px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",Arial,sans-serif;
+         color:var(--fg); background:#fff; }
+  @media (prefers-color-scheme: dark) { body { background:#101014; } }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 28px; line-height:1.3; margin: 40px 0 6px; }
+  h2 { font-size: 21px; margin: 40px 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  h3 { font-size:17px; margin:26px 0 8px; }
+  p, li { color: var(--fg); }
+  .sub { color: var(--muted); font-size:15px; margin:0 0 8px; }
+  .note { background:var(--code); border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin:18px 0; }
+  blockquote { margin:18px 0; padding:10px 16px; border-left:3px solid var(--accent); background:var(--code);
+               border-radius:0 8px 8px 0; color:var(--muted); }
+  code { background:var(--code); padding:2px 6px; border-radius:5px; font-size:13.5px;
+         font-family: ui-monospace,SFMono-Regular,Menlo,monospace; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:10px; padding:14px 16px; overflow:auto; }
+  pre code { background:none; padding:0; }
+  table { border-collapse:collapse; width:100%; margin:16px 0; font-size:15px; }
+  th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:var(--code); font-weight:600; }
+  a { color:var(--accent); }
+  ol, ul { padding-left: 24px; }
+  li { margin: 4px 0; }
+  footer { margin-top:56px; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PX Remote Auto-Pairing Guide</h1>
+  <p class="sub">Install <b>PS5Upload</b> and use the <b>PSUpload helper</b> to open the <b>TCP 9120</b> auto-pairing service on your PS5</p>
+  <blockquote>In one sentence: PS5Upload ships a resident helper (the PSUpload helper) that listens on
+  <b>TCP 9120</b> on the console and exposes a PIN-free pairing channel. Helper running → PX Remote
+  offers <b>"One-tap pairing (recommended)"</b>. Helper not running → you have to read the 8-digit
+  PIN off the TV yourself.</blockquote>
+  <h2>0. How it works</h2>
+  <pre><code>   PX Remote (iPhone)                PS5 console
+        │                                │
+        │  ① probe TCP 9120 ─────────────▶│  PSUpload helper is listening
+        │  ② ask for a PIN ──────────────▶│  helper generates an 8-digit PIN
+        │  ③ confirm the code on TV ◀─────│  PIN returned, PX Remote registers
+        ▼                                ▼
+    pairing done                    console appears in your PX Remote list</code></pre>
+  <h2>1. Install PS5Upload</h2>
+  <p>PS5Upload runs <b>on the PS5 console</b>. The <b>desktop client</b> (Windows / macOS / Linux) is
+  the operator: it installs PS5Upload on the console, authorises the helper, and puts the console
+  into your tailnet.</p>
+  <ol>
+    <li>Install and run the desktop PS5Upload client on an always-on machine
+        <strong>on the same LAN as the PS5</strong>.</li>
+    <li>Connect it to your PS5 (the first run walks you through installing the
+        <b>AVA1 helper / PSUpload helper</b> on the console).</li>
+    <li>The helper install needs a <strong>one-time confirmation on the console</strong>.</li>
+    <li>Once installed the helper stays resident and listens on <b>TCP 9120</b>.</li>
+  </ol>
+  <div class="note">The helper starts with the console. It does <strong>not</strong> run while the
+  console is in rest mode — wake the console first.</div>
+  <h2>2. Let the console be reachable from your phone (optional but recommended)</h2>
+  <p>Auto-pairing only needs the phone and the console on the <strong>same LAN</strong>. To reach the
+  console from outside, let the desktop client put it into a tailnet:</p>
+  <ul>
+    <li>Desktop client → connect PS5 → <b>Tailscale</b> on the card → turn it on.</li>
+    <li>First run signs you in to a tailnet (official Tailscale or self-hosted Headscale; authkey or
+        browser authorisation).</li>
+    <li>The console then gets its own <b>100.x.y.z</b> address and exposes only four ports to the
+        tailnet:</li>
+  </ul>
+  <table>
+    <tr><th>Port</th><th>Proto</th><th>Used for</th></tr>
+    <tr><td>9295</td><td>TCP</td><td>Streaming session / control / pairing registration</td></tr>
+    <tr><td><b>9120</b></td><td>TCP</td><td><b>Auto-pairing (PSUpload helper)</b></td></tr>
+    <tr><td>9296</td><td>UDP</td><td>Audio/video stream</td></tr>
+    <tr><td>9302</td><td>UDP</td><td>Wake-up + status probing</td></tr>
+  </table>
+  <p>On the phone, install official Tailscale and sign in to the <strong>same tailnet</strong>
+  (both devices just need to see each other).</p>
+  <h2>3. Pair in PX Remote</h2>
+  <h3>3.1 One-tap, PIN-free (recommended)</h3>
+  <ol>
+    <li>Tap <b>"+"</b> (add console) at the bottom of the PX Remote home screen and pick
+        <b>"Auto pairing (recommended)"</b>.</li>
+    <li>The app checks that the console is reachable and that the <b>auto-pairing service on TCP
+        9120</b> is up.</li>
+    <li>A <strong>pairing code</strong> appears on the TV — type it in (the code refreshes about
+        <strong>every 30 seconds</strong>; start over if it expires).</li>
+    <li>Done — the console shows up in your list like any other.</li>
+  </ol>
+  <h3>3.2 Manual 8-digit PIN</h3>
+  <ol>
+    <li>On the PS5 open: <strong>Settings → System → Remote Play → Link Device</strong> (shows an
+        <strong>8-digit PIN</strong>, valid for about <strong>8 minutes</strong>).</li>
+    <li>In PX Remote tap <b>"+"</b> → <b>"Standard PIN pairing"</b> → enter the console IP
+        (e.g. <code>192.168.124.40</code>).</li>
+    <li>Type the 8-digit PIN from the TV to finish pairing.</li>
+  </ol>
+  <div class="note">On the PS5 this item is <b>Settings → System → Remote Play → Link Device</b>;
+  some system versions label Remote Play slightly differently — go by what your console shows.</div>
+  <h2>4. Troubleshooting</h2>
+  <table>
+    <tr><th>Symptom</th><th>Cause / fix</th></tr>
+    <tr><td>No "one-tap pairing" option</td><td>TCP 9120 probe failed: the helper is not running, or 9120 is blocked by a tailnet ACL</td></tr>
+    <tr><td>Probe keeps failing</td><td>Console in rest mode (helper not running) → wake it; same LAN; don't block 9120 in the firewall</td></tr>
+    <tr><td>Pairing code rejected</td><td>The TV code refreshes every 30 s and expires → trigger it again</td></tr>
+    <tr><td>Phone can't ping 100.x</td><td>Subnet routes not approved in the Tailscale admin; ACL excludes the phone; console asleep</td></tr>
+    <tr><td>Turning the helper off</td><td>Desktop client → Tailscale → off (keys are kept, so re-enabling needs no new login)</td></tr>
+    <tr><td>Does the LAN IP still work?</td><td>Yes. Joining a tailnet does not affect the console's LAN address at home.</td></tr>
+  </table>
+  <h2>5. How this relates to the other options</h2>
+  <ul>
+    <li><b>tailnet direct</b> and <b>Tailscale subnet routing</b> are two mutually exclusive ways to build
+        the network — pick one.</li>
+    <li><b>PSN Internet streaming</b> is Sony's own session + hole punching and is unrelated to this
+        path.</li>
+    <li>This page only covers one-tap pairing and putting the console into a tailnet; the other three
+        remote-access options are documented inside PX Remote under
+        <b>Quick Start → Remote access</b>.</li>
+  </ul>
+  <footer>
+    Written for PX Remote users; the console-side install steps follow the upstream PS5Upload docs.<br>
+    Repository: <a href="https://github.com/len0day/ps5upload-auto-pair">github.com/len0day/ps5upload-auto-pair</a>
+  </footer>
+</main>
+</body>
+</html>

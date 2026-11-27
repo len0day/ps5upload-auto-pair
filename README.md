@@ -1,5 +1,8 @@
 # PX Remote 一键自动配对说明
 
+> 🌐 **多语言**： [中文](zh/) · [English](en/) · [日本語](ja/)
+> 　（网页入口：<https://len0day.github.io/ps5upload-auto-pair/>，会根据浏览器语言自动跳转）
+
 > 讲清楚一件事：**怎么让 PS5 开放 TCP 9120 自动配对服务**，从而在 PX Remote 里
 > **一键免 PIN 配对**（不用手抄 8 位 PIN、不用先在主机上开「远程游玩 → 配对设备」）。
 >
